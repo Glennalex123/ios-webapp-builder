@@ -8,560 +8,387 @@
   <meta name="apple-mobile-web-app-title" content="HandleSnitt">
   <title>HandleSnitt</title>
   <style>
-    :root {
-      --bg: #0f1214;
-      --card: #181c20;
-      --card-2: #20262b;
-      --border: #2a3138;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --green: #10b981;
-      --green-soft: rgba(16, 185, 129, 0.14);
-      --green-border: rgba(16, 185, 129, 0.45);
-      --red: #ef4444;
-      --red-soft: rgba(239, 68, 68, 0.14);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-top: calc(env(safe-area-inset-top, 12px) + 10px);
-      padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 84px);
-      min-height: 100vh;
-    }
-
-    .container {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 0 14px;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .brand {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-
-    .brand span {
-      color: var(--green);
-    }
-
-    .cheapest-badge {
-      background: var(--green-soft);
-      border: 1px solid var(--green-border);
-      color: #34d399;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 6px 11px;
-      border-radius: 999px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .card-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .stores-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .store-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 8px 4px;
-      text-align: center;
-    }
-
-    .store-box.best {
-      background: var(--green-soft);
-      border-color: var(--green);
-    }
-
-    .store-name {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 600;
-      margin-bottom: 3px;
-    }
-
-    .store-box.best .store-name {
-      color: #34d399;
-    }
-
-    .store-total {
-      font-size: 13.5px;
-      font-weight: 800;
-    }
-
-    .savings-text {
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-
-    .search-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    input[type="text"], input[type="number"], select {
-      width: 100%;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 13px;
-      border-radius: 12px;
-      font-size: 15px;
-      outline: none;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--green);
-    }
-
-    .btn-primary {
-      background: var(--green);
-      color: #052e16;
-      border: none;
-      border-radius: 12px;
-      padding: 0 16px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-secondary {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-danger {
-      background: var(--red-soft);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .cats-scroll {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      scrollbar-width: none;
-    }
-
-    .cats-scroll::-webkit-scrollbar {
-      display: none;
-    }
-
-    .cat-chip {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .cat-chip.active {
-      background: var(--green-soft);
-      border-color: var(--green);
-      color: #34d399;
-    }
-
-    .quick-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      max-height: 156px;
-      overflow-y: auto;
-    }
-
-    .pill {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 11px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .pill:active {
-      background: var(--green-soft);
-      border-color: var(--green);
-    }
-
-    .list-header-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .list-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--border);
-      gap: 10px;
-    }
-
-    .list-item:last-child {
-      border-bottom: none;
-      padding-bottom: 2px;
-    }
-
-    .item-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      flex: 1;
-      min-width: 0;
-      cursor: pointer;
-    }
-
-    .checkbox {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 2px solid #4b5563;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      font-size: 12px;
-      color: #052e16;
-    }
-
-    .list-item.checked .checkbox {
-      background: var(--green);
-      border-color: var(--green);
-    }
-
-    .list-item.checked .item-name {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
-
-    .item-name {
-      font-size: 15px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .item-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .qty-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .qty-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 17px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .qty-val {
-      font-size: 14px;
-      font-weight: 700;
-      min-width: 18px;
-      text-align: center;
-    }
-
-    .empty-state {
-      text-align: center;
-      color: var(--muted);
-      padding: 20px 8px;
-      font-size: 13.5px;
-    }
-
-    /* Priser & andre faner */
-    .price-card-item {
-      padding: 11px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .price-card-item:last-child {
-      border-bottom: none;
-    }
-
-    .price-item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      gap: 8px;
-    }
-
-    .mini-prices {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-      font-size: 11px;
-      text-align: center;
-    }
-
-    .mini-p {
-      background: var(--card-2);
-      padding: 5px 2px;
-      border-radius: 7px;
-      color: var(--muted);
-    }
-
-    .mini-p.best {
-      color: #34d399;
-      background: var(--green-soft);
-      font-weight: 700;
-    }
-
-    .meal-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .meal-title {
-      font-weight: 700;
-      font-size: 15px;
-      margin-bottom: 4px;
-    }
-
-    .meal-ing {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    /* Modal for ny vare / rediger pris */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      width: 100%;
-      max-width: 420px;
-    }
-
-    .modal h3 {
-      font-size: 17px;
-      margin-bottom: 12px;
-    }
-
-    .form-grid {
-      display: grid;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .price-inputs {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .price-inputs label {
-      font-size: 12px;
-      color: var(--muted);
-      display: block;
-      margin-bottom: 3px;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    /* Bunnmeny */
-    nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(18, 22, 26, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding-top: 8px;
-      padding-bottom: calc(env(safe-area-inset-bottom, 8px) + 6px);
-      z-index: 30;
-    }
-
-    .nav-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .nav-btn.active {
-      color: var(--green);
-    }
-
-    .nav-icon {
-      font-size: 18px;
-    }
-
-    .tab-view {
-      display: none;
-    }
-
-    .tab-view.active {
-      display: block;
-    }
+    :root{--bg:#0f1214;--card:#181c20;--card2:#20262b;--border:#2a3138;--text:#f3f4f6;--muted:#9ca3af;--green:#10b981;--gsoft:rgba(16,185,129,.14);--gborder:rgba(16,185,129,.45);--red:#ef4444;--rsoft:rgba(239,68,68,.14)}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;background:var(--bg);color:var(--text);padding:calc(env(safe-area-inset-top,12px) + 10px) 0 calc(env(safe-area-inset-bottom,16px) + 84px);min-height:100vh}
+    .wrap{max-width:540px;margin:0 auto;padding:0 14px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .brand{font-size:22px;font-weight:800}.brand span{color:var(--green)}
+    .badge{background:var(--gsoft);border:1px solid var(--gborder);color:#34d399;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:999px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px}
+    .ctitle{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+    .sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+    .sbox{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:8px 4px;text-align:center}
+    .sbox.best{background:var(--gsoft);border-color:var(--green)}
+    .sname{font-size:11px;color:var(--muted);font-weight:600;margin-bottom:3px}.sbox.best .sname{color:#34d399}
+    .stot{font-size:13.5px;font-weight:800}
+    .sav{font-size:12.5px;color:var(--muted)}
+    .row{display:flex;gap:8px;margin-bottom:10px}
+    input,select{width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);padding:11px 12px;border-radius:12px;font-size:15px;outline:none}
+    input:focus,select:focus{border-color:var(--green)}
+    .btn{background:var(--green);color:#052e16;border:none;border-radius:12px;padding:0 15px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+    .btn2{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer}
+    .btnd{background:var(--rsoft);color:#f87171;border:1px solid rgba(239,68,68,.35);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer}
+    .cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+    .chip{background:var(--card2);border:1px solid var(--border);color:var(--muted);padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+    .chip.on{background:var(--gsoft);border-color:var(--green);color:#34d399}
+    .pills{display:flex;flex-wrap:wrap;gap:6px;max-height:165px;overflow-y:auto}
+    .pill{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:7px 11px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer}
+    .pill:active{background:var(--gsoft);border-color:var(--green)}
+    .item{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);gap:10px}.item:last-child{border-bottom:none;padding-bottom:2px}
+    .ileft{display:flex;align-items:center;gap:11px;flex:1;min-width:0;cursor:pointer}
+    .chk{width:22px;height:22px;border-radius:50%;border:2px solid #4b5563;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;color:#052e16}
+    .item.done .chk{background:var(--green);border-color:var(--green)}.item.done .iname{text-decoration:line-through;color:var(--muted)}
+    .iname{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .imeta{font-size:12px;color:var(--muted);margin-top:2px}
+    .qbox{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    .qbtn{width:30px;height:30px;border-radius:9px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:17px;font-weight:700;cursor:pointer}
+    .qval{font-size:14px;font-weight:700;min-width:18px;text-align:center}
+    .empty{text-align:center;color:var(--muted);padding:18px 8px;font-size:13.5px}
+    .pitem{padding:11px 0;border-bottom:1px solid var(--border)}.pitem:last-child{border-bottom:none}
+    .ptop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+    .mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:11px;text-align:center}
+    .mp{background:var(--card2);padding:5px 2px;border-radius:7px;color:var(--muted)}.mp.best{color:#34d399;background:var(--gsoft);font-weight:700}
+    .meal{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px}
+    .mback{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}.mback.open{display:flex}
+    .modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;width:100%;max-width:420px}
+    .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 12px}
+    .pgrid label{font-size:11.5px;color:var(--muted);display:block;margin-bottom:3px}
+    nav{position:fixed;bottom:0;left:0;right:0;background:rgba(18,22,26,.96);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0 calc(env(safe-area-inset-bottom,8px) + 6px);z-index:30}
+    .nbtn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;cursor:pointer}.nbtn.on{color:var(--green)}
+    .view{display:none}.view.on{display:block}
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">Handle <span>Snitt</span></div>
-      <div class="cheapest-badge" id="cheapestBadge">Billigst: —</div>
-    </header>
+<div class="wrap">
+  <header>
+    <div class="brand">Handle <span>Snitt</span></div>
+    <div class="badge" id="badge">Billigst: —</div>
+  </header>
 
-    <!-- FANE 1: HANDLELISTE -->
-    <section id="tab-liste" class="tab-view active">
-      <div class="card">
-        <div class="card-title">Totalpris per kjede</div>
-        <div class="stores-grid" id="storesGrid"></div>
-        <div class="savings-text" id="savingsText">Legg til varer for å sammenligne butikkpriser.</div>
+  <section id="v-liste" class="view on">
+    <div class="card">
+      <div class="ctitle">Totalpris per kjede</div>
+      <div class="sgrid" id="sgrid"></div>
+      <div class="sav" id="sav">Legg til varer for å sammenligne butikkpriser.</div>
+    </div>
+    <div class="card">
+      <div class="row">
+        <input type="text" id="qInput" placeholder="Søk blant 100+ varer eller skriv ny..." autocomplete="off">
+        <button class="btn" id="addBtn">Legg til</button>
       </div>
-
-      <div class="card">
-        <div class="search-row">
-          <input type="text" id="searchInput" placeholder="Søk blant 115+ varer eller skriv ny..." autocomplete="off">
-          <button class="btn-primary" id="addCustomBtn">Legg til</button>
+      <div class="cats" id="lCats"></div>
+      <div class="pills" id="pills"></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">
+        <span id="lTitle">HANDLELISTE (0)</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn2" id="saveTrip">Lagre tur</button>
+          <button class="btnd" id="clearDone">Fjern avkrysset</button>
         </div>
-        <div class="cats-scroll" id="listCats"></div>
-        <div class="quick-pills" id="quickPills"></div>
       </div>
+      <div id="listBox"></div>
+    </div>
+  </section>
 
-      <div class="card">
-        <div class="card-title">
-          <span id="listCountTitle">HANDLELISTE (0)</span>
-          <div class="list-header-actions">
-            <button class="btn-secondary" id="saveTripBtn">Lagre tur</button>
-            <button class="btn-danger" id="clearCheckedBtn">Fjern avkrysset</button>
-          </div>
-        </div>
-        <div id="shoppingListContainer"></div>
+  <section id="v-priser" class="view">
+    <div class="card">
+      <div class="ctitle">
+        <span>VAREKATALOG & PRISER</span>
+        <button class="btn" style="padding:6px 11px;font-size:12px" id="newBtn">+ Ny vare</button>
       </div>
-    </section>
+      <div class="row"><input type="text" id="cInput" placeholder="Søk i varekatalogen..." autocomplete="off"></div>
+      <div class="cats" id="cCats"></div>
+      <div id="catBox"></div>
+    </div>
+  </section>
 
-    <!-- FANE 2: PRISER & VAREKATALOG -->
-    <section id="tab-priser" class="tab-view">
-      <div class="card">
-        <div class="card-title">
-          <span>VAREKATALOG & PRISER</span>
-          <button class="btn-primary" style="padding: 6px 11px; font-size: 12px;" id="openNewItemModalBtn">+ Ny vare</button>
-        </div>
-        <div class="search-row">
-          <input type="text" id="catalogSearchInput" placeholder="Søk i varekatalogen..." autocomplete="off">
-        </div>
-        <div class="cats-scroll" id="catalogCats"></div>
-        <div id="catalogListContainer"></div>
+  <section id="v-ukesmeny" class="view">
+    <div class="card">
+      <div class="ctitle">MIDDAGSFORSLAG — 1 TRYKK TIL LISTEN</div>
+      <div id="mealBox"></div>
+    </div>
+  </section>
+
+  <section id="v-budsjett" class="view">
+    <div class="card">
+      <div class="ctitle">MÅNEDSBUDSJETT & HISTORIKK</div>
+      <div class="row">
+        <input type="number" id="bInput" placeholder="Månedsbudsjett i kr">
+        <button class="btn" style="padding:11px 14px" id="bSave">Lagre</button>
       </div>
-    </section>
+      <div id="bSum" style="font-size:13.5px;color:var(--muted);margin-bottom:12px"></div>
+      <div class="ctitle"><span>LAGREDE HANDLETURER</span><button class="btnd" id="tClear">Nullstill</button></div>
+      <div id="tripBox"></div>
+    </div>
+  </section>
+</div>
 
-    <!-- FANE 3: UKESMENY -->
-    <section id="tab-ukesmeny" class="tab-view">
-      <div class="card">
-        <div class="card-title">MIDDAGSFORSLAG — LEGG RETT I LISTEN</div>
-        <div id="mealsContainer"></div>
-      </div>
-    </section>
+<div class="mback" id="modal">
+  <div class="modal">
+    <h3 id="mTitle" style="font-size:17px;margin-bottom:10px">Ny vare</h3>
+    <div style="display:grid;gap:8px">
+      <input type="text" id="mName" placeholder="Varenavn (f.eks. H-melk 1L)">
+      <select id="mCat"></select>
+    </div>
+    <div class="pgrid">
+      <div><label>Rema 1000</label><input type="number" step="0.1" id="p0" placeholder="23.9"></div>
+      <div><label>KIWI</label><input type="number" step="0.1" id="p1" placeholder="23.5"></div>
+      <div><label>Extra</label><input type="number" step="0.1" id="p2" placeholder="23.9"></div>
+      <div><label>MENY</label><input type="number" step="0.1" id="p3" placeholder="26.9"></div>
+      <div><label>Joker</label><input type="number" step="0.1" id="p4" placeholder="28.9"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn2" id="mClose">Avbryt</button>
+      <button class="btn" style="padding:9px 14px" id="mSave">Lagre</button>
+    </div>
+  </div>
+</div>
 
-    <!-- FANE 4: BUDSJETT -->
-    <section id="tab-budsjett" class="tab-view">
-      <div class="card">
-        <div class="card-title">MÅNEDSBUDSJETT & HISTORIKK</div>
-        <div class="search-row" style="align-items: center;">
-          <input type="number" id="monthlyBudgetInput" placeholder="Månedsbudsjett i kr (f.eks. 6
+<nav>
+  <button class="nbtn on" data-v="liste"><span style="font-size:18px">🛒</span>Liste</button>
+  <button class="nbtn" data-v="priser"><span style="font-size:18px">🏷️</span>Priser</button>
+  <button class="nbtn" data-v="ukesmeny"><span style="font-size:18px">🍽️</span>Ukesmeny</button>
+  <button class="nbtn" data-v="budsjett"><span style="font-size:18px">📊</span>Budsjett</button>
+</nav>
+
+<script>
+const STORES = ["Rema", "KIWI", "Extra", "MENY", "Joker"];
+const CATS = ["Alle", "Meieri", "Brus & Drikke", "Godteri & Snacks", "Brød & Bakst", "Kjøtt & Pålegg", "Frukt & Grønt", "Middag & Basis", "Frossen", "Husholdning"];
+const RAW = [
+  ["hm1","H-melk 1L (Helmelk)","Meieri",23.9,23.5,23.9,26.9,28.9],
+  ["hm175","H-melk 1,75L","Meieri",38.9,37.9,38.9,42.9,45.9],
+  ["lm1","Lettmelk 1L","Meieri",22.4,21.9,22.5,24.9,26.9],
+  ["elm1","Ekstra Lett Melk 1L","Meieri",22.4,21.9,22.5,24.9,26.9],
+  ["sm1","Skummet melk 1L","Meieri",21.9,21.5,21.9,24.5,26.5],
+  ["sjm1","Sjokolademelk 1L","Meieri",29.9,28.9,29.9,33.9,36.9],
+  ["kf3","Kremfløte 3 dl","Meieri",24.9,24.5,24.9,27.9,29.9],
+  ["mf3","Matfløte 3 dl","Meieri",22.9,22.5,22.9,25.9,27.9],
+  ["lr3","Lettrømme 3 dl","Meieri",19.9,19.5,19.9,22.9,24.9],
+  ["sr3","Seterrømme 3 dl","Meieri",24.9,24.5,24.9,27.9,29.9],
+  ["cf3","Crème Fraîche 3 dl","Meieri",24.9,24.5,24.9,27.9,29.9],
+  ["nor1","Norvegia 1 kg","Meieri",114,112,115,129,139],
+  ["jar7","Jarlsberg 700g","Meieri",99,97.9,99.9,112,119],
+  ["gulsk","Gulost skivet 150g","Meieri",27.9,26.9,27.9,31.9,34.9],
+  ["brun5","Brunost 500g","Meieri",54.9,53.9,54.9,61.9,65.9],
+  ["brem5","Bremykt 500g","Meieri",46.9,45.9,46.9,52.9,56.9],
+  ["mel5","Melange 500g","Meieri",29.9,28.9,29.9,33.9,36.9],
+  ["msmor","Meierismør 500g","Meieri",54.9,53.9,54.9,61.9,64.9],
+  ["gy5","Gresk Yoghurt 500g","Meieri",32.9,31.9,32.9,36.9,39.9],
+  ["yog4","Yoghurt 4-pk","Meieri",24.9,23.9,24.9,28.9,31.9],
+  ["egg12","Egg 12-pk frittgående","Meieri",42.9,41.9,42.9,47.9,51.9],
+  ["egg18","Egg 18-pk","Meieri",59.9,58.9,59.9,66.9,71.9],
+  ["cola15","Coca-Cola 1,5L","Brus & Drikke",27.9,26.9,27.9,31.9,34.9],
+  ["colaz15","Coca-Cola Zero 1,5L","Brus & Drikke",27.9,26.9,27.9,31.9,34.9],
+  ["pepsi15","Pepsi Max 1,5L","Brus & Drikke",26.9,25.9,26.9,30.9,33.9],
+  ["pepsi4","Pepsi Max 4-pk (4x1,5L)","Brus & Drikke",79.9,78.9,79.9,89.9,99],
+  ["solo15","Solo 1,5L","Brus & Drikke",27.9,26.9,27.9,31.9,34.9],
+  ["fanta15","Fanta Appelsin 1,5L","Brus & Drikke",27.9,26.9,27.9,31.9,34.9],
+  ["urge15","Urge 1,5L","Brus & Drikke",27.9,26.9,27.9,31.9,34.9],
+  ["sprite15","Sprite 1,5L","Brus & Drikke",27.9,26.9,27.9,31.9,34.9],
+  ["villa15","Villa 1,5L","Brus & Drikke",26.9,25.9,26.9,29.9,32.9],
+  ["farris15","Farris 1,5L","Brus & Drikke",22.9,21.9,22.9,25.9,28.9],
+  ["mon05","Monster Energy 0,5L","Brus & Drikke",24.9,23.9,24.9,27.9,29.9],
+  ["rb025","Red Bull 0,25L","Brus & Drikke",21.9,20.9,21.9,24.9,26.9],
+  ["appj1","Appelsinjuice 1L","Brus & Drikke",24.9,23.9,24.9,28.9,31.9],
+  ["eplj1","Eplejuice 1L","Brus & Drikke",22.9,21.9,22.9,26.9,29.9],
+  ["kafev","Evergood Kaffe 250g","Brus & Drikke",49.9,48.9,49.9,55.9,59.9],
+  ["kaffr","Friele Frokostkaffe 250g","Brus & Drikke",44.9,43.9,44.9,49.9,54.9],
+  ["melksj","Freia Melkesjokolade 200g","Godteri & Snacks",42.9,41.9,42.9,47.9,52.9],
+  ["firkl","Freia Firkløver 200g","Godteri & Snacks",42.9,41.9,42.9,47.9,52.9],
+  ["kvikk","Kvikk Lunsj 3-pk","Godteri & Snacks",39.9,38.9,39.9,44.9,48.9],
+  ["smash1","Smash! 100g","Godteri & Snacks",34.9,33.9,34.9,38.9,42.9],
+  ["smash2","Smash! 200g","Godteri & Snacks",54.9,53.9,54.9,61.9,66.9],
+  ["stratos","Stratos 150g","Godteri & Snacks",37.9,36.9,37.9,41.9,45.9],
+  ["smagodt","Smågodt 200g","Godteri & Snacks",33.8,31.8,33.8,37.8,41.8],
+  ["seigm","Laban Seigmenn 200g","Godteri & Snacks",29.9,28.9,29.9,33.9,36.9],
+  ["bilar","Ahlgrens Bilar 125g","Godteri & Snacks",24.9,23.9,24.9,27.9,30.9],
+  ["lakris","Panda Lakris 200g","Godteri & Snacks",28.9,27.9,28.9,32.9,35.9],
+  ["pgsalt","Maarud Potetgull Salt 250g","Godteri & Snacks",34.9,33.9,34.9,39.9,43.9],
+  ["pgpap","Maarud Potetgull Paprika 250g","Godteri & Snacks",34.9,33.9,34.9,39.9,43.9],
+  ["sorl","Sørlandschips Havsalt 200g","Godteri & Snacks",35.9,34.9,35.9,39.9,44.9],
+  ["ostepop","Ostepop 225g","Godteri & Snacks",32.9,31.9,32.9,36.9,40.9],
+  ["tortch","Tortilla Chips Salt 200g","Godteri & Snacks",19.9,18.9,19.9,23.9,26.9],
+  ["peanot","Peanøtter 250g","Godteri & Snacks",22.9,21.9,22.9,26.9,29.9],
+  ["popc","Mikropopcorn 3-pk","Godteri & Snacks",23.9,22.9,23.9,27.9,30.9],
+  ["grovb","Grovbrød","Brød & Bakst",34.9,33.9,34.9,39.9,42.9],
+  ["kneipp","Kneippbrød","Brød & Bakst",14.9,13.9,14.9,18.9,21.9],
+  ["polar","Polarbrød 300g","Brød & Bakst",28.9,27.9,28.9,32.9,35.9],
+  ["rund6","Rundstykker 6-pk","Brød & Bakst",24.9,23.9,24.9,28.9,31.9],
+  ["lomp10","Lomper 10-pk","Brød & Bakst",17.9,16.9,17.9,20.9,23.9],
+  ["polseb","Pølsebrød 6-pk","Brød & Bakst",19.9,18.9,19.9,23.9,26.9],
+  ["hambb","Hamburgerbrød 4-pk","Brød & Bakst",21.9,20.9,21.9,25.9,28.9],
+  ["tort8","Tortillalefser 8-pk","Brød & Bakst",18.9,17.9,18.9,22.9,25.9],
+  ["kjottd","Kjøttdeig 400g","Kjøtt & Pålegg",56.9,55.9,56.9,64.9,69.9],
+  ["karbon","Karbonadedeig 400g","Kjøtt & Pålegg",66.9,65.9,66.9,74.9,79.9],
+  ["kyll6","Kyllingfilet 600g","Kjøtt & Pålegg",89.9,88.9,89.9,102,109],
+  ["grillp","Grillpølser 600g","Kjøtt & Pålegg",44.9,43.9,44.9,51.9,56.9],
+  ["wiener","Wienerpølser 480g","Kjøtt & Pålegg",46.9,45.9,46.9,52.9,57.9],
+  ["bacon","Bacon 140g","Kjøtt & Pålegg",29.9,28.9,29.9,34.9,37.9],
+  ["laks4","Lakseloin 4-pk (500g)","Kjøtt & Pålegg",89.9,87.9,89.9,99,109],
+  ["fiskek","Fiskekaker 400g","Kjøtt & Pålegg",34.9,33.9,34.9,39.9,43.9],
+  ["skinke","Kokt skinke 150g","Kjøtt & Pålegg",29.9,28.9,29.9,34.9,37.9],
+  ["salami","Salami 150g","Kjøtt & Pålegg",32.9,31.9,32.9,37.9,41.9],
+  ["leverp","Leverpostei 185g","Kjøtt & Pålegg",24.9,23.9,24.9,28.9,31.9],
+  ["makrel","Makrell i tomat 3-pk","Kjøtt & Pålegg",44.9,43.9,44.9,49.9,54.9],
+  ["kaviar","Mills Kaviar 185g","Kjøtt & Pålegg",27.9,26.9,27.9,31.9,34.9],
+  ["nugatt","Nugatti 500g","Kjøtt & Pålegg",39.9,38.9,39.9,44.9,48.9],
+  ["syltet","Jordbærsyltetøy 400g","Kjøtt & Pålegg",29.9,28.9,29.9,34.9,37.9],
+  ["banan","Bananer 1 kg","Frukt & Grønt",24.9,23.9,24.9,28.9,31.9],
+  ["epler","Epler 1 kg","Frukt & Grønt",29.9,28.9,29.9,34.9,38.9],
+  ["druer","Druer 500g","Frukt & Grønt",29.9,28.9,29.9,34.9,38.9],
+  ["agurk","Agurk 1 stk","Frukt & Grønt",19.9,18.9,19.9,23.9,26.9],
+  ["tomat","Tomater 500g","Frukt & Grønt",24.9,23.9,24.9,28.9,32.9],
+  ["paprik","Paprika rød 1 stk","Frukt & Grønt",17.9,16.9,17.9,21.9,24.9],
+  ["lok3","Løk 3-pk","Frukt & Grønt",19.9,18.9,19.9,23.9,26.9],
+  ["gulrot","Gulrøtter 1 kg","Frukt & Grønt",21.9,20.9,21.9,25.9,28.9],
+  ["potet2","Poteter 2 kg","Frukt & Grønt",34.9,33.9,34.9,39.9,43.9],
+  ["brokko","Brokkoli 1 stk","Frukt & Grønt",22.9,21.9,22.9,26.9,29.9],
+  ["avok2","Avokado 2-pk","Frukt & Grønt",29.9,28.9,29.9,34.9,38.9],
+  ["gastro","Gastromat Krydder 90g","Middag & Basis",26.9,25.9,26.9,29.9,32.9],
+  ["spag","Spaghetti 500g","Middag & Basis",16.9,15.9,16.9,19.9,22.9],
+  ["ris1","Jasminris 1 kg","Middag & Basis",29.9,28.9,29.9,34.9,38.9],
+  ["hakkt","Hakkede tomater 400g","Middag & Basis",13.9,12.9,13.9,16.9,19.9],
+  ["tacok","Taco kryddermix","Middag & Basis",12.9,11.9,12.9,15.9,17.9],
+  ["salsa","Tacosaus Salsa 230g","Middag & Basis",21.9,20.9,21.9,25.9,28.9],
+  ["ketch","Idun Ketchup 540g","Middag & Basis",27.9,26.9,27.9,31.9,34.9],
+  ["majon","Mills Majones 160g","Middag & Basis",24.9,23.9,24.9,28.9,31.9],
+  ["hvetem","Hvetemel 2 kg","Middag & Basis",24.9,23.9,24.9,28.9,31.9],
+  ["havre","Havregryn 750g","Middag & Basis",19.9,18.9,19.9,23.9,26.9],
+  ["grand","Pizza Grandiosa Original","Frossen",54.9,53.9,54.9,62.9,67.9],
+  ["bigone","Pizza Big One Classic","Frossen",64.9,63.9,64.9,72.9,77.9],
+  ["pomm1","Pommes Frites 1 kg","Frossen",29.9,28.9,29.9,34.9,38.9],
+  ["frosg","Frosne grønnsaker 500g","Frossen",21.9,20.9,21.9,25.9,28.9],
+  ["is2l","Vaniljeis 2L","Frossen",44.9,43.9,44.9,51.9,56.9],
+  ["dopap","Toalettpapir 6-pk","Husholdning",44.9,43.9,44.9,51.9,56.9],
+  ["tork4","Tørkerull 4-pk","Husholdning",39.9,38.9,39.9,45.9,49.9],
+  ["zalo","Zalo Oppvaskmiddel 500ml","Husholdning",29.9,28.9,29.9,34.9,37.9],
+  ["oppvt","Oppvasktabletter 30-pk","Husholdning",59.9,58.9,59.9,68.9,74.9],
+  ["tannk","Colgate Tannkrem","Husholdning",24.9,23.9,24.9,28.9,31.9],
+  ["brodp","Brødposer 100-pk","Husholdning",16.9,15.9,16.9,19.9,22.9]
+];
+const MEALS = [
+  {t:"🌮 Fredagstaco",d:"Kjøttdeig, lefser, Norvegia, salsa, agurk, tomater, paprika og tacokrydder",i:["kjottd","tort8","nor1","salsa","agurk","tomat","paprik","tacok"]},
+  {t:"🍝 Spaghetti Bolognese",d:"Kjøttdeig, spaghetti, hakkede tomater, løk og ost",i:["kjottd","spag","hakkt","lok3","nor1"]},
+  {t:"🐟 Laks med poteter",d:"Lakseloin 4-pk, poteter, lettrømme og agurk",i:["laks4","potet2","lr3","agurk"]},
+  {t:"🍗 Kyllingfilet & ris",d:"Kyllingfilet 600g, jasminris, brokkoli og matfløte",i:["kyll6","ris1","brokko","mf3"]},
+  {t:"🌭 Pølser i lompe/brød",d:"Grillpølser, lomper, pølsebrød og ketchup",i:["grillp","lomp10","polseb","ketch"]}
+];
+const DEF = RAW.map(r => ({id:r[0], name:r[1], cat:r[2], p:[r[3],r[4],r[5],r[6],r[7]]}));
+function getStore(k, fb){try{const v=localStorage.getItem(k);return v?JSON.parse(v):fb}catch(e){return fb}}
+function setStore(k, v){try{localStorage.setItem(k, JSON.stringify(v))}catch(e){}}
+let cat = getStore("hs_cat3", DEF);
+let list = getStore("hs_lst3", [{id:"hm1",q:1,d:false},{id:"cola15",q:1,d:false},{id:"melksj",q:1,d:false}]);
+let trips = getStore("hs_trp3", []);
+let budget = Number(getStore("hs_bud3", 6000)) || 6000;
+let lCat = "Alle", cCat = "Alle", editId = null;
+function save(){setStore("hs_cat3",cat);setStore("hs_lst3",list);setStore("hs_trp3",trips);setStore("hs_bud3",budget)}
+function bestOf(p){let bi=0,mv=1e9;p.forEach((v,i)=>{if(v<mv){mv=v;bi=i}});return{store:STORES[bi],val:mv}}
+function addItem(id, n=1){const f=list.find(x=>x.id===id);if(f){f.q+=n;f.d=false}else{list.unshift({id,q:n,d:false})}save();render()}
+function renderCats(elId, cur, fn){const el=document.getElementById(elId);el.innerHTML="";CATS.forEach(c=>{const b=document.createElement("button");b.className="chip"+(c===cur?" on":"");b.textContent=c;b.onclick=()=>fn(c);el.appendChild(b)})}
+function renderPills(){
+  const q=document.getElementById("qInput").value.trim().toLowerCase();
+  const el=document.getElementById("pills");el.innerHTML="";
+  const res=cat.filter(x=>(lCat==="Alle"||x.cat===lCat)&&(!q||x.name.toLowerCase().includes(q)||x.cat.toLowerCase().includes(q)));
+  if(!res.length){el.innerHTML='<span style="font-size:12.5px;color:var(--muted)">Ingen treff — trykk «Legg til» for å opprette varen.</span>';return}
+  res.slice(0,32).forEach(x=>{const b=document.createElement("button");b.className="pill";b.textContent="+ "+x.name;b.onclick=()=>{addItem(x.id,1);document.getElementById("qInput").value="";renderPills()};el.appendChild(b)});
+}
+function renderTotals(){
+  const tot=[0,0,0,0,0];
+  list.forEach(e=>{const it=cat.find(c=>c.id===e.id);if(it)it.p.forEach((v,i)=>tot[i]+=v*e.q)});
+  let bi=0,wi=0;tot.forEach((v,i)=>{if(v<tot[bi])bi=i;if(v>tot[wi])wi=i});
+  const g=document.getElementById("sgrid");g.innerHTML="";
+  STORES.forEach((s,i)=>{const d=document.createElement("div");d.className="sbox"+(i===bi&&list.length?" best":"");d.innerHTML='<div class="sname">'+s+'</div><div class="stot">'+Math.round(tot[i])+' kr</div>';g.appendChild(d)});
+  const bg=document.getElementById("badge"),sv=document.getElementById("sav");
+  if(!list.length){bg.textContent="Billigst: —";sv.textContent="Legg til varer for å sammenligne butikkpriser."}
+  else{bg.textContent="Billigst: "+STORES[bi]+" ("+Math.round(tot[bi])+" kr)";sv.textContent="Du sparer ca. "+Math.round(tot[wi]-tot[bi])+" kr på å handle på "+STORES[bi]+" fremfor "+STORES[wi]+"."}
+  return{store:STORES[bi],sum:Math.round(tot[bi])};
+}
+function renderList(){
+  const box=document.getElementById("listBox");
+  document.getElementById("lTitle").textContent="HANDLELISTE ("+list.length+")";
+  if(!list.length){box.innerHTML='<div class="empty">Handlelisten er tom. Søk etter f.eks. H-melk, Cola eller Smash over.</div>';return}
+  box.innerHTML="";
+  list.forEach(e=>{
+    const it=cat.find(c=>c.id===e.id);if(!it)return;
+    const b=bestOf(it.p);
+    const r=document.createElement("div");r.className="item"+(e.d?" done":"");
+    r.innerHTML='<div class="ileft"><div class="chk">'+(e.d?"✓":"")+'</div><div style="min-width:0"><div class="iname">'+it.name+'</div><div class="imeta">Fra '+b.val.toFixed(1)+' kr/stk ('+b.store+')</div></div></div><div class="qbox"><button class="qbtn" data-a="m">−</button><span class="qval">'+e.q+'</span><button class="qbtn" data-a="p">+</button></div>';
+    r.querySelector(".ileft").onclick=()=>{e.d=!e.d;save();render()};
+    r.querySelector('[data-a="m"]').onclick=()=>{if(e.q>1)e.q--;else list=list.filter(x=>x.id!==e.id);save();render()};
+    r.querySelector('[data-a="p"]').onclick=()=>{e.q++;save();render()};
+    box.appendChild(r);
+  });
+}
+function renderCatalog(){
+  const q=document.getElementById("cInput").value.trim().toLowerCase();
+  const box=document.getElementById("catBox");box.innerHTML="";
+  cat.filter(x=>(cCat==="Alle"||x.cat===cCat)&&(!q||x.name.toLowerCase().includes(q))).forEach(it=>{
+    const mv=bestOf(it.p).val;
+    const d=document.createElement("div");d.className="pitem";
+    d.innerHTML='<div class="ptop"><div><div style="font-weight:700;font-size:14.5px">'+it.name+'</div><div style="font-size:11.5px;color:var(--muted)">'+it.cat+'</div></div><div style="display:flex;gap:6px"><button class="btn2" data-ed>Endre</button><button class="btn" style="padding:6px 10px;font-size:12px" data-ad>+ Liste</button></div></div><div class="mgrid">'+STORES.map((s,i)=>'<div class="mp'+(it.p[i]<=mv+.01?" best":"")+'">'+s+'<br>'+it.p[i].toFixed(1)+'</div>').join("")+'</div>';
+    d.querySelector("[data-ad]").onclick=()=>{addItem(it.id,1);goTab("liste")};
+    d.querySelector("[data-ed]").onclick=()=>openMod(it);
+    box.appendChild(d);
+  });
+}
+function renderMeals(){
+  const box=document.getElementById("mealBox");box.innerHTML="";
+  MEALS.forEach(m=>{
+    const d=document.createElement("div");d.className="meal";
+    d.innerHTML='<div style="font-weight:700;font-size:15px;margin-bottom:4px">'+m.t+'</div><div style="font-size:12.5px;color:var(--muted);margin-bottom:10px">'+m.d+'</div><button class="btn" style="padding:9px 13px;font-size:13px">+ Legg alle ingredienser i listen</button>';
+    d.querySelector("button").onclick=()=>{m.i.forEach(id=>addItem(id,1));goTab("liste")};
+    box.appendChild(d);
+  });
+}
+function renderBudget(){
+  document.getElementById("bInput").value=budget;
+  const sp=trips.reduce((a,b)=>a+b.sum,0),lf=budget-sp;
+  document.getElementById("bSum").innerHTML='Brukt totalt: <strong style="color:var(--text)">'+sp+' kr</strong> av '+budget+' kr • Gjenstår: <strong style="color:'+(lf>=0?"#34d399":"#f87171")+'">'+lf+' kr</strong>';
+  const box=document.getElementById("tripBox");
+  if(!trips.length){box.innerHTML='<div class="empty">Ingen lagrede handleturer ennå.</div>';return}
+  box.innerHTML="";
+  trips.forEach(t=>{const r=document.createElement("div");r.className="item";r.innerHTML='<div><div class="iname">'+t.store+' — '+t.cnt+' varer</div><div class="imeta">'+t.dt+'</div></div><div style="font-weight:800;color:#34d399">'+t.sum+' kr</div>';box.appendChild(r)});
+}
+function openMod(it){
+  const sel=document.getElementById("mCat");
+  sel.innerHTML=CATS.filter(c=>c!=="Alle").map(c=>'<option value="'+c+'">'+c+'</option>').join("");
+  if(it){editId=it.id;document.getElementById("mTitle").textContent="Endre vare";document.getElementById("mName").value=it.name;sel.value=it.cat;it.p.forEach((v,i)=>document.getElementById("p"+i).value=v)}
+  else{editId=null;document.getElementById("mTitle").textContent="Ny vare";document.getElementById("mName").value=document.getElementById("qInput").value.trim();for(let i=0;i<5;i++)document.getElementById("p"+i).value=""}
+  document.getElementById("modal").classList.add("open");
+}
+function goTab(v){
+  document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(".nbtn").forEach(x=>x.classList.remove("on"));
+  document.getElementById("v-"+v).classList.add("on");
+  document.querySelector('.nbtn[data-v="'+v+'"]').classList.add("on");
+}
+function render(){
+  renderCats("lCats",lCat,c=>{lCat=c;render()});
+  renderCats("cCats",cCat,c=>{cCat=c;renderCatalog()});
+  renderPills();renderTotals();renderList();renderCatalog();renderMeals();renderBudget();
+}
+document.getElementById("qInput").oninput=renderPills;
+document.getElementById("cInput").oninput=renderCatalog;
+document.getElementById("addBtn").onclick=()=>{const v=document.getElementById("qInput").value.trim();if(!v)return;const f=cat.find(x=>x.name.toLowerCase()===v.toLowerCase());if(f){addItem(f.id,1);document.getElementById("qInput").value="";renderPills()}else openMod(null)};
+document.getElementById("newBtn").onclick=()=>openMod(null);
+document.getElementById("mClose").onclick=()=>document.getElementById("modal").classList.remove("open");
+document.getElementById("mSave").onclick=()=>{
+  const nm=document.getElementById("mName").value.trim();if(!nm)return;
+  const ct=document.getElementById("mCat").value;
+  const b=Number(document.getElementById("p1").value)||Number(document.getElementById("p0").value)||29.9;
+  const p=[Number(document.getElementById("p0").value)||+(b*1.03).toFixed(1),Number(document.getElementById("p1").value)||b,Number(document.getElementById("p2").value)||+(b*1.03).toFixed(1),Number(document.getElementById("p3").value)||+(b*1.15).toFixed(1),Number(document.getElementById("p4").value)||+(b*1.25).toFixed(1)];
+  if(editId){const idx=cat.findIndex(x=>x.id===editId);if(idx>-1)cat[idx]={id:editId,name:nm,cat:ct,p}}
+  else{const nid="c"+Date.now();cat.unshift({id:nid,name:nm,cat:ct,p});addItem(nid,1);document.getElementById("qInput").value=""}
+  document.getElementById("modal").classList.remove("open");save();render();
+};
+document.getElementById("clearDone").onclick=()=>{list=list.filter(x=>!x.d);save();render()};
+document.getElementById("saveTrip").onclick=()=>{if(!list.length)return;const t=renderTotals();trips.unshift({dt:new Date().toLocaleDateString("no-NO"),store:t.store,sum:t.sum,cnt:list.reduce((a,b)=>a+b.q,0)});save();renderBudget();goTab("budsjett")};
+document.getElementById("bSave").onclick=()=>{const v=Number(document.getElementById("bInput").value);if(v>0){budget=v;save();renderBudget()}};
+document.getElementById("tClear").onclick=()=>{trips=[];save();renderBudget()};
+document.querySelectorAll(".nbtn").forEach(b=>b.onclick=()=>goTab(b.dataset.v));
+render();
+</script>
+</body>
+</html>

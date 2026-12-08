@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>HandleSnitt</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #222631;
+      --border: #2c313f;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.15);
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior-y: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    input, select, textarea {
+      font-size: 16px !important;
+      -webkit-user-select: text;
+      user-select: text;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 17, 21, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + var(--sat)) 16px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: -0.3px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .cheapest-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    main {
+      padding: 14px 16px calc(92px + var(--sab));
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .store-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .store-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+
+    .store-box.best {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .store-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .store-box.best .store-name {
+      color: var(--accent);
+    }
+
+    .store-sum {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .row > input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #062118;
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+    }
+
+    button.small {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    .list-item.done .check-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #062118;
+      font-weight: 800;
+    }
+
+    .list-item.done .item-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .item-name {
+      font-size: 15px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    .suggestions {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .budget-bar-bg {
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .budget-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .budget-bar-fill.over {
+      background: var(--danger);
+    }
+
+    .price-row {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .price-row:last-child {
+      border-bottom: none;
+    }
+
+    .price-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .price-tags {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      font-size: 11px;
+    }
+
+    .price-tag {
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .price-tag.min {
+      color: var(--accent);
+      font-weight: 700;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(24, 27, 34, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 8px calc(8px + var(--sab));
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="brand">Handle<span>Snitt</span></div>
+    <div class="cheapest-pill" id="headerBestStore">Billigst: —</div>
+  </header>
+
+  <main>
+    <!-- TAB 1: HANDLELISTE -->
+    <section id="tab-list" class="tab-section active">
+      <div class="card">
+        <div class="card-title">Totalpris per kjede</div>
+        <div class="store-grid" id="storeTotals"></div>
+        <div id="savingsText" style="font-size:12px; color:var(--muted); margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <input type="text" id="itemSearch" placeholder="Søk vare eller skriv ny..." autocomplete="off">
+          <button class="primary" onclick="addCustomFromInput()">Legg til</button>
+        </div>
+        <div class="suggestions" id="quickSuggestions"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div class="card-title" style="margin:0;">Handleliste (<span id="listCount">0</span>)</div>
+          <div style="display:flex; gap:6px;">
+            <button class="small" onclick="saveCurrentToHistory()">Lagre tur</button>
+            <button class="small danger" onclick="clearChecked()">Fjern avkrysset</button>
+          </div>
+        </div>
+        <div id="shoppingListContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PRISER -->
+    <section id="tab-prices" class="tab-section">
+      <div class="card">
+        <div class="card-title">Prisdatabase (5 kjeder)</div>
+        <input type="text" id="catalogSearch" placeholder="Søk i vareutvalg..." style="width:100%; margin-bottom:10px;">
+        <div id="catalogContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Legg inn ny vare i databasen</div>
+        <div style="display:grid; gap:8px;">
+          <input type="text" id="newProdName" placeholder="Varenavn (f.eks. Lettmelk 1L)">
+          <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:6px;">
+            <input type="number" step="0.1" id="pRema" placeholder="Rema">
+            <input type="number" step="0.1" id="pKiwi" placeholder="KIWI">
+            <input type="number" step="0.1" id="pExtra" placeholder="Extra">
+            <input type="number" step="0.1" id="pMeny" placeholder="MENY">
+            <input type="number" step="0.1" id="pJoker" placeholder="Joker">
+          </div>
+          <button class="primary" onclick="addProductToCatalog()">Lagre vare</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: UKESMENY -->
+    <section id="tab-meals" class="tab-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div class="card-title" style="margin:0;">Ukesmeny</div>
+          <button class="small primary" onclick="transferAllMealsToList()">+ Alle ingredienser</button>
+        </div>
+        <div id="weekPlanContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Ferdige middagsforslag</div>
+        <div id="recipesContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BUDSJETT & HISTORIKK -->
+    <section id="tab-budget" class="tab-section">
+      <div class="card">
+        <div class="card-title">Handlebudsjett</div>
+        <div class="row" style="margin-bottom:8px;">
+          <input type="number" id="budgetInput" placeholder="Ukesbudsjett i kr">
+          <button class="primary" onclick="updateBudget()">Lagre</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px;">
+          <span>Nåværende liste (billigste): <strong id="budgetCurrent">0 kr</strong></span>
+          <span>Budsjett: <strong id="budgetTarget">1500 kr</strong></span>
+        </div>
+        <div class="budget-bar-bg">
+          <div class="budget-bar-fill" id="budgetBar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Lagrede handleturer</div>
+        <div id="historyContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('list', this)">
+      <span class="nav-icon">🛒</span>
+      <span>Liste</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('prices', this)">
+      <span class="nav-icon">🏷️</span>
+      <span>Priser</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('meals', this)">
+      <span class="nav-icon">🍽️</span>
+      <span>Ukesmeny</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('budget', this)">
+      <span class="nav-icon">📊</span>
+      <span>Budsjett</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORES = ["Rema", "KIWI", "Extra", "MENY", "Joker"];
+
+    const DEFAULT_CATALOG = [
+      { id: "melk", name: "Lettmelk 1L", cat: "Meieri", prices: { Rema: 21.9, KIWI: 21.9, Extra: 22.4, MENY: 24.9, Joker: 25.9 } },
+      { id: "egg", name: "Egg 12-pk frittgående", cat: "Meieri", prices: { Rema: 42.9, KIWI: 41.9, Extra: 43.5, MENY: 47.9, Joker: 49.9 } },
+      { id: "ost", name: "Norvegia 1 kg", cat: "Meieri", prices: { Rema: 119.0, KIWI: 118.0, Extra: 119.0, MENY: 129.0, Joker: 134.0 } },
+      { id: "smor", name: "Bremykt 500g", cat: "Meieri", prices: { Rema: 48.9, KIWI: 48.5, Extra: 49.9, MENY: 53.9, Joker: 55.9 } },
+      { id: "yoghurt", name: "Gresk Yoghurt 500g", cat: "Meieri", prices: { Rema: 31.9, KIWI: 31.5, Extra: 32.9, MENY: 36.9, Joker: 38.9 } },
+      { id: "kjottdeig", name: "Kjøttdeig 400g", cat: "Kjøtt", prices: { Rema: 54.9, KIWI: 53.9, Extra: 55.9, MENY: 62.9, Joker: 64.9 } },
+      { id: "kylling", name: "Kyllingfilet 600g", cat: "Kjøtt", prices: { Rema: 94.9, KIWI: 92.9, Extra: 96.0, MENY: 109.0, Joker: 112.0 } },
+      { id: "laks", name: "Laksefilet 4-pk 500g", cat: "Fisk", prices: { Rema: 89.9, KIWI: 88.9, Extra: 91.5, MENY: 99.0, Joker: 104.0 } },
+      { id: "bacon", name: "Bacon skivet 140g", cat: "Kjøtt", prices: { Rema: 29.9, KIWI: 29.5, Extra: 31.0, MENY: 35.9, Joker: 37.9 } },
+      { id: "brod", name: "Grovbrød", cat: "Bakeri", prices: { Rema: 34.9, KIWI: 33.9, Extra: 34.9, MENY: 39.9, Joker: 41.9 } },
+      { id: "lomper", name: "Potetlomper 10-pk", cat: "Bakeri", prices: { Rema: 18.9, KIWI: 18.5, Extra: 19.5, MENY: 22.9, Joker: 24.5 } },
+      { id: "banan", name: "Bananer 1 kg", cat: "Frukt & Grønt", prices: { Rema: 24.9, KIWI: 23.9, Extra: 24.9, MENY: 27.9, Joker: 29.9 } },
+      { id: "eple", name: "Epler 1 kg", cat: "Frukt & Grønt", prices: { Rema: 29.9, KIWI: 28.9, Extra: 29.9, MENY: 34.9, Joker: 36.9 } },
+      { id: "agurk", name: "Agurk", cat: "Frukt & Grønt", prices: { Rema: 19.9, KIWI: 18.9, Extra: 19.9, MENY: 23.9, Joker: 25.9 } },
+      { id: "paprika", name: "Paprika rød", cat: "Frukt & Grønt", prices: { Rema: 16.9, KIWI: 15.9, Extra: 16.9, MENY: 19.9, Joker: 21.9 } },
+      { id: "potet", name: "Poteter 2 kg", cat: "Frukt & Grønt", prices: { Rema: 34.9, KIWI: 33.9, Extra: 35.9, MENY: 39.9, Joker: 42.9 } },
+      { id: "gulrot", name: "Gulrøtter 1 kg", cat: "Frukt & Grønt", prices: { Rema: 22.9, KIWI: 21.9, Extra: 22.9, MENY: 26.9, Joker: 28.9 } },
+      { id: "lok", name: "Gul løk 1 kg", cat: "Frukt & Grønt", prices: { Rema: 19.9, KIWI: 18.9, Extra: 19.9, MENY: 23.9, Joker: 25.9 } },
+      { id: "ris", name: "Jasminris 2 kg", cat: "Tørrvarer", prices: { Rema: 44.9, KIWI: 43.9, Extra: 45.9, MENY: 52.9, Joker: 54.9 } },
+      { id: "pasta", name: "Spaghetti 500g", cat: "Tørrvarer", prices: { Rema: 16.9, KIWI: 15.9, Extra: 16.9, MENY: 21.9, Joker: 23.9 } },
+      { id: "tomatboks", name: "Hakkede tomater 400g", cat: "Tørrvarer", prices: { Rema: 12.9, KIWI: 12.5, Extra: 13.5, MENY: 16.9, Joker: 18.5 } },
+      { id: "tacokit", name: "Taco Dinner Kit", cat: "Tørrvarer", prices: { Rema: 36.9, KIWI: 35.9, Extra: 37.9, MENY: 42.9, Joker: 44.9 } },
+      { id: "kaffe", name: "Filterkaffe 250g", cat: "Drikke", prices: { Rema: 42.9, KIWI: 41.9, Extra: 43.9, MENY: 48.9, Joker: 51.9 } },
+      { id: "juice", name: "Appelsinjuice 1.5L", cat: "Drikke", prices: { Rema: 32.9, KIWI: 31.9, Extra: 33.9, MENY: 38.9, Joker: 40.9 } },
+      { id: "dopapir", name: "Toalettpapir 6-pk", cat: "Husholdning", prices: { Rema: 49.9, KIWI: 48.9, Extra: 51.9, MENY: 57.9, Joker: 59.9 } }
+    ];
+
+    const RECIPES = [
+      { name: "Fredagstaco", items: ["kjottdeig", "tacokit", "ost", "agurk", "paprika"] },
+      { name: "Ovnsbakt laks med poteter", items: ["laks", "potet", "gulrot", "agurk", "smor"] },
+      { name: "Spaghetti Bolognese", items: ["kjottdeig", "pasta", "tomatboks", "lok", "gulrot"] },
+      { name: "Kylling og ris", items: ["kylling", "ris", "paprika", "lok"] }
+    ];
+
+    const DAYS = ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag", "Søndag"];
+
+    let state = JSON.parse(localStorage.getItem("handlesnitt_v1") || "null") || {
+      catalog: DEFAULT_CATALOG,
+      list: [
+        { prodId: "melk", name: "Lettmelk 1L", qty: 2, done: false },
+        { prodId: "egg", name: "Egg 12-pk frittgående", qty: 1, done: false },
+        { prodId: "brod", name: "Grovbrød", qty: 1, done: false }
+      ],
+      weekPlan: {
+        Mandag: "Ovnsbakt laks med poteter",
+        Onsdag: "Spaghetti Bolognese",
+        Fredag: "Fredagstaco"
+      },
+      budget: 1500,
+      history: []
+    };
+
+    function saveState() {
+      localStorage.setItem("handlesnitt_v1", JSON.stringify(state));
+    }
+
+    function getProductPrices(item) {
+      if (item.customPrices) return item.customPrices;
+      const found = state.catalog.find(p => p.id === item.prodId);
+      if (found) return found.prices;
+      return { Rema: 30, KIWI: 30, Extra: 31, MENY: 34, Joker: 35 };
+    }
+
+    function calculateTotals() {
+      const totals = { Rema: 0, KIWI: 0, Extra: 0, MENY: 0, Joker: 0 };
+      state.list.forEach(item => {
+        const prices = getProductPrices(item);
+        STORES.forEach(s => {
+          totals[s] += (prices[s] || 0) * item.qty;
+        });
+      });
+      return totals;
+    }
+
+    function renderTotals() {
+      const totals = calculateTotals();
+      let bestStore = STORES[0];
+      let worstStore = STORES[0];
+
+      STORES.forEach(s => {
+        if (totals[s] < totals[bestStore]) bestStore = s;
+        if (totals[s] > totals[worstStore]) worstStore = s;
+      });
+
+      const container = document.getElementById("storeTotals");
+      container.innerHTML = STORES.map(s => `
+        <div class="store-box ${s === bestStore && state.list.length ? "best" : ""}">
+          <div class="store-name">${s}</div>
+          <div class="store-sum">${Math.round(totals[s])} kr</div>
+        </div>
+      `).join("");
+
+      const diff = Math.round(totals[worstStore] - totals[bestStore]);
+      const headerPill = document.getElementById("headerBestStore");
+      const savingsEl = document.getElementById("savingsText");
+
+      if (state.list.length === 0) {
+        headerPill.textContent = "Tom liste";
+        savingsEl.textContent = "Legg til varer for å sammenligne priser.";
+      } else {
+        headerPill.textContent = `Billigst: ${bestStore} (${Math.round(totals[bestStore])} kr)`;
+        savingsEl.textContent = `Du sparer ca. ${diff} kr på å handle på ${bestStore} fremfor ${worstStore}.`;
+      }
+
+      // Update budget view
+      const currentMin = Math.round(totals[bestStore]);
+      document.getElementById("budgetCurrent").textContent = `${currentMin} kr`;
+      document.getElementById("budgetTarget").textContent = `${state.budget} kr`;
+      const pct = state.budget > 0 ? Math.min(100, Math.round((currentMin / state.budget) * 100)) : 0;
+      const bar = document.getElementById("budgetBar");
+      bar.style.width = `${pct}%`;
+      bar.classList.toggle("over", currentMin > state.budget);
+    }
+
+    function renderList() {
+      const container = document.getElementById("shoppingListContainer");
+      document.getElementById("listCount").textContent = state.list.length;
+
+      if (state.list.length === 0) {
+        container.innerHTML = `<div style="color:var(--muted); font-size:14px; padding:8px 0;">Handlelisten er tom. Søk opp varer over.</div>`;
+        renderTotals();
+        return;
+      }
+
+      container.innerHTML = state.list.map((item, idx) => {
+        const prices = getProductPrices(item);
+        const minPrice = Math.min(...STORES.map(s => prices[s] || 0));
+        return `
+          <div class="list-item ${item.done ? "done" : ""}">
+            <div class="item-left" onclick="toggleDone(${idx})">
+              <div class="check-circle">${item.done ? "✓" : ""}</div>
+              <div style="min-width:0;">
+                <div class="item-name">${item.name}</div>
+                <div class="item-sub">Fra ${minPrice.toFixed(1)} kr/stk</div>
+              </div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button>
+              <span style="min-width:18px; text-align:center; font-size:14px; font-weight:600;">${item.qty}</span>
+              <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      renderTotals();
+    }
+
+    function addItemToList(prodId) {
+      const prod = state.catalog.find(p => p.id === prodId);
+      if (!prod) return;
+      const existing = state.list.find(i => i.prodId === prodId && !i.done);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.list.unshift({ prodId: prod.id, name: prod.name, qty: 1, done: false });
+      }
+      saveState();
+      renderList();
+    }
+
+    function addCustomFromInput() {
+      const input = document.getElementById("itemSearch");
+      const val = input.value.trim();
+      if (!val) return;
+      const exact = state.catalog.find(p => p.name.toLowerCase() === val.toLowerCase());
+      if (exact) {
+        addItemToList(exact.id);
+      } else {
+        state.list.unshift({
+          prodId: "custom_" + Date.now(),
+          name: val,
+          qty: 1,
+          done: false,
+          customPrices: { Rema: 29.9, KIWI: 29.9, Extra: 30.9, MENY: 33.9, Joker: 34.9 }
+        });
+        saveState();
+        renderList();
+      }
+      input.value = "";
+      renderSuggestions("");
+    }
+
+    function toggleDone(idx) {
+      state.list[idx].done = !state.list[idx].done;
+      saveState();
+      renderList();
+    }
+
+    function changeQty(idx, delta) {
+      state.list[idx].qty += delta;
+      if (state.list[idx].qty <= 0) {
+        state.list.splice(idx, 1);
+      }
+      saveState();
+      renderList();
+    }
+
+    function clearChecked() {
+      state.list = state.list.filter(i => !i.done);
+      saveState();
+      renderList();
+    }
+
+    function renderSuggestions(query) {
+      const q = query.trim().toLowerCase();
+      const matches = q
+        ? state.catalog.filter(p => p.name.toLowerCase().includes(q)).slice(0, 8)
+        : state.catalog.slice(0, 6);
+
+      document.getElementById("quickSuggestions").innerHTML = matches.map(p => `
+        <button class="chip" onclick="addItemToList('${p.id}')">+ ${p.name}</button>
+      `).join("");
+    }
+
+    function renderCatalog(query = "") {
+      const q = query.trim().toLowerCase();
+      const filtered = state.catalog.filter(p => p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q));
+      document.getElementById("catalogContainer").innerHTML = filtered.map(p => {
+        const minVal = Math.min(...STORES.map(s => p.prices[s]));
+        return `
+          <div class="price-row">
+            <div class="price-header">
+              <div>
+                <strong style="font-size:14px;">${p.name}</strong>
+                <span style="font-size:11px; color:var(--muted); margin-left:6px;">${p.cat}</span>
+              </div>
+              <button class="small primary" onclick="addItemToList('${p.id}')">+ Liste</button>
+            </div>
+            <div class="price-tags">
+              ${STORES.map(s => `
+                <div class="price-tag ${p.prices[s] === minVal ? "min" : ""}">
+                  ${s}<br>${p.prices[s].toFixed(1)}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addProductToCatalog() {
+      const name = document.getElementById("newProdName").value.trim();
+      if (!name) return;
+      const pRema = parseFloat(document.getElementById("pRema").value) || 29.9;
+      const pKiwi = parseFloat(document.getElementById("pKiwi").value) || pRema;
+      const pExtra = parseFloat(document.getElementById("pExtra").value) || pRema + 1;
+      const pMeny = parseFloat(document.getElementById("pMeny").value) || pRema + 4;
+      const pJoker = parseFloat(document.getElementById("pJoker").value) || pRema + 5;
+
+      state.catalog.unshift({
+        id: "prod_" + Date.now(),
+        name,
+        cat: "Egendefinert",
+        prices: { Rema: pRema, KIWI: pKiwi, Extra: pExtra, MENY: pMeny, Joker: pJoker }
+      });
+
+      ["newProdName", "pRema", "pKiwi", "pExtra", "pMeny", "pJoker"].forEach(id => document.getElementById(id).value = "");
+      saveState();
+      renderCatalog();
+      renderSuggestions("");
+    }
+
+    function renderMeals() {
+      document.getElementById("weekPlanContainer").innerHTML = DAYS.map(day => `
+        <div class="list-item">
+          <div style="font-weight:600; font-size:14px; width:80px;">${day}</div>
+          <select style="flex:1; padding:8px;" onchange="setDayMeal('${day}', this.value)">
+            <option value="">— Velg middag —</option>
+            ${RECIPES.map(r => `<option value="${r.name}" ${state.weekPlan[day] === r.name ? "selected" : ""}>${r.name}</option>`).join("")}
+          </select>
+        </div>
+      `).join("");
+
+      document.getElementById("recipesContainer").innerHTML = RECIPES.map((r, idx) => `
+        <div class="list-item">
+          <div>
+            <div style="font-weight:600; font-size:14px;">${r.name}</div>
+            <div class="item-sub">${r.items.length} ingredienser</div>
+          </div>
+          <button class="small primary" onclick="addRecipeItems(${idx})">+ Til liste</button>
+        </div>
+      `).join("");
+    }
+
+    function setDayMeal(day, recipeName) {
+      if (recipeName) state.weekPlan[day] = recipeName;
+      else delete state.weekPlan[day];
+      saveState();
+    }
+
+    function addRecipeItems(idx) {
+      RECIPES[idx].items.forEach(id => addItemToList(id));
+      alert(`La til ingredienser for ${RECIPES[idx].name} i handlelisten.`);
+    }
+
+    function transferAllMealsToList() {
+      let count = 0;
+      Object.values(state.weekPlan).forEach(mealName => {
+        const rec = RECIPES.find(r => r.name === mealName);
+        if (rec) {
+          rec.items.forEach(id => {
+            addItemToList(id);
+            count++;
+          });
+        }
+      });
+      if (count > 0) alert(`Overførte ${count} varer fra ukesmenyen til handlelisten.`);
+    }
+
+    function updateBudget() {
+      const val = parseInt(document.getElementById("budgetInput").value, 10);
+      if (val > 0) {
+        state.budget = val;
+        saveState();
+        renderTotals();
+      }
+    }
+
+    function saveCurrentToHistory() {
+      if (state.list.length === 0) return;
+      const totals = calculateTotals();
+      let bestStore = STORES[0];
+      STORES.forEach(s => { if (totals[s] < totals[bestStore]) bestStore = s; });
+
+      state.history.unshift({
+        date: new Date().toLocaleDateString("no-NO"),
+        store: bestStore,
+        total: Math.round(totals[bestStore]),
+        items: JSON.parse(JSON.stringify(state.list))
+      });
+      saveState();
+      renderHistory();
+      alert("Handleturen er lagret i historikken.");
+    }
+
+    function renderHistory() {
+      const container = document.getElementById("historyContainer");
+      if (state.history.length === 0) {
+        container.innerHTML = `<div style="color:var(--muted); font-size:14px;">Ingen lagrede handleturer ennå.</div>`;
+        return;
+      }
+      container.innerHTML = state.history.map((h, idx) => `
+        <div class="list-item">
+          <div>
+            <div style="font-weight:600; font-size:14px;">${h.date} · ${h.store} (${h.total} kr)</div>
+            <div class="item-sub">${h.items.length} varer</div>
+          </div>
+          <button class="small" onclick="restoreHistory(${idx})">Gjenbruk</button>
+        </div>
+      `).join("");
+    }
+
+    function restoreHistory(idx) {
+      state.list = state.history[idx].items.map(i => ({ ...i, done: false }));
+      saveState();
+      renderList();
+      switchTab("list", document.querySelectorAll(".nav-btn")[0]);
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll(".tab-section").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + tabId).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+    }
+
+    document.getElementById("itemSearch").addEventListener("input", e => renderSuggestions(e.target.value));
+    document.getElementById("catalogSearch").addEventListener("input", e => renderCatalog(e.target.value));
+    document.getElementById("budgetInput").value = state.budget;
+
+    renderSuggestions("");
+    renderList();
+    renderCatalog();
+    renderMeals();
+    renderHistory();
+  </script>
+</body>
+</html>
